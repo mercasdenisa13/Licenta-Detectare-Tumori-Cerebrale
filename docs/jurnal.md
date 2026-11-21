@@ -55,3 +55,54 @@ Am observat și nume care conțin marcajul `-aug-`. Acesta sugerează posibile i
 Nu am separat încă setul de validare și nu am început antrenarea unei rețele.
 
 Următoarele activități sunt clarificarea fișierelor cu marcajul `-aug-`, stabilirea protocolului de împărțire a datelor și adaptarea încărcării imaginilor pentru primele experimente de clasificare.
+**21 noiembrie 2026 — Pregătirea seturilor și prima antrenare CNN**
+
+Am continuat notebookul până la celula 24, adăugând împărțirea datelor, încărcarea imaginilor din listele CSV, definirea unui CNN simplu și prima antrenare.
+
+În listele distincte SHA-256 am identificat 100 de intrări Training și 103 intrări Testing cu marcajul `-aug-`. Pentru primul experiment am păstrat separat cele 100 de intrări Training, proveniența variantelor marcate rămânând de clarificat. Imaginile originale au rămas în directoarele lor.
+
+Din cele 5.429 de intrări Training distincte au rămas astfel 5.329 pentru împărțire. Am realizat o separare stratificată pe clase, aproximativ 80% pentru antrenare și 20% pentru validare, folosind `random_state=42`.
+
+| Clasa | Train | Validation |
+|---|---:|---:|
+| glioma | 1.120 | 280 |
+| meningioma | 1.029 | 257 |
+| notumor | 1.025 | 256 |
+| pituitary | 1.089 | 273 |
+| **Total** | **4.263** | **1.066** |
+
+Am verificat lipsa suprapunerilor SHA-256 între Train, Validation și Testing. Împărțirea este la nivel de imagine; independența pacienților între seturi nu este confirmată.
+
+Am generat trei liste suplimentare în `rapoarte`:
+
+- `train.csv`;
+- `validation.csv`;
+- `training_marcaj_aug_rezervat.csv`.
+
+Am definit clasa `DatasetRMNCSV` și încărcătoare care folosesc aceste liste. Imaginile sunt convertite în RGB și încărcate în batchuri de până la 32, cu dimensiunea de 224 × 224 pixeli. Augmentarea aleatoare este aplicată pentru antrenare, iar validarea folosește redimensionare și normalizare.
+
+Am definit un CNN simplu cu trei straturi convoluționale, cu 16, 32 și 64 de filtre, urmate de straturi de clasificare și Dropout de 0,3. Modelul are 155.300 de parametri și produce patru scoruri pentru fiecare imagine.
+
+Configurația primului experiment:
+
+- funcție de pierdere: `CrossEntropyLoss`;
+- optimizator: Adam;
+- rata de învățare: `0.001`;
+- număr de epoci: 10;
+- seed PyTorch: 42;
+- rulare pe GPU, prin CUDA.
+
+Rezultatele raportate pentru epoca 10:
+
+| Set | Loss | Acuratețe |
+|---|---:|---:|
+| Train | 0,3756 | 85,32% |
+| Validation | 0,3538 | 87,71% |
+
+Modelul a fost selectat după cea mai mică eroare pe Validation. În această rulare, modelul ales a fost cel din epoca 10. Eroarea de validare a scăzut de la 0,8751 la 0,3538 pe parcursul celor 10 epoci.
+
+Am salvat parametrii modelului ales în `cnn_simplu_best.pth`, istoricul în `istoric.csv` și graficele în `curbe_antrenare.png`.
+
+Aceste rezultate reprezintă primul experiment exploratoriu de clasificare la nivel de imagine. Setul Testing original, cu 1.600 de imagini, a fost păstrat pentru evaluarea finală și nu a fost încă folosit pentru calcularea performanței modelului.
+
+Următoarea activitate: calcularea matricei de confuzie și a indicatorilor precision, recall și F1-score pe Validation, pentru identificarea claselor pe care modelul le confundă.
