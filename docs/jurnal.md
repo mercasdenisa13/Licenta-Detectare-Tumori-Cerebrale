@@ -106,3 +106,39 @@ Am salvat parametrii modelului ales în `cnn_simplu_best.pth`, istoricul în `is
 Aceste rezultate reprezintă primul experiment exploratoriu de clasificare la nivel de imagine. Setul Testing original, cu 1.600 de imagini, a fost păstrat pentru evaluarea finală și nu a fost încă folosit pentru calcularea performanței modelului.
 
 Următoarea activitate: calcularea matricei de confuzie și a indicatorilor precision, recall și F1-score pe Validation, pentru identificarea claselor pe care modelul le confundă.
+
+**21 - 28 noiembrie 2026 — Reluarea CNN-ului și antrenarea ResNet18**
+
+Am repetat antrenarea CNN-ului simplu pentru 10 epoci. Modelul selectat a fost cel din epoca 10, cu loss de validare 0,3623 și acuratețe de 86,49%. Prima rulare obținuse 87,71% pe Validation. Aceste rezultate aparțin unor rulări diferite și le păstrez separat.
+
+Am adăugat un al doilea model de clasificare, ResNet18, pornind de la greutățile preantrenate pe ImageNet, varianta `IMAGENET1K_V1`. Am înlocuit stratul final pentru cele patru clase: glioma, meningioma, notumor și pituitary.
+
+Am reutilizat listele `train.csv` și `validation.csv`, cu 4.263 de imagini pentru antrenare și 1.066 pentru validare. La încărcarea listelor am verificat amprentele SHA-256 ale imaginilor și lipsa duplicatelor exacte comune între cele două liste. Am păstrat transformările folosite în experimentul CNN.
+
+Configurația experimentului ResNet18:
+
+- ajustarea parametrilor tuturor straturilor;
+- funcție de pierdere: `CrossEntropyLoss`;
+- optimizator: Adam;
+- rata de învățare: `0.0001`;
+- număr de epoci: 10;
+- batchuri de până la 32 de imagini;
+- seed PyTorch: 42;
+- rulare pe GPU, prin CUDA.
+
+Rezultatele ResNet18 la epoca selectată:
+
+| Set | Loss | Acuratețe |
+|---|---:|---:|
+| Train | 0,0170 | 99,46% |
+| Validation | 0,0521 | 98,22% |
+
+Am selectat modelul după cea mai mică eroare pe Validation. Modelul ales a fost cel din epoca 10. Cea mai mare acuratețe de validare observată în timpul antrenării a fost 98,31%, la epoca 8, însă criteriul de selecție a rămas eroarea de validare.
+
+Am continuat evaluarea prin calcularea indicatorilor precision, recall și F1-score pe clase și prin generarea matricei de confuzie. Am salvat raportul în `raport_validation.txt`, predicțiile în `predictii_validation.csv`, cazurile clasificate greșit în `erori_validation.csv` și matricea de confuzie în formatele PNG și CSV.
+
+Rezultatele ResNet18 sunt păstrate în folderul `resnet18_20261128_203746_505578_UTC`, împreună cu modelul `resnet18_best.pth`, istoricul antrenării și copiile listelor Train și Validation.
+
+Rezultatele rămân exploratorii, pe o împărțire la nivel de imagine. Independența pacienților între seturi nu este confirmată, iar verificarea SHA-256 nu exclude variante transformate ale aceleiași imagini. Setul Testing nu a fost încă folosit pentru calcularea performanței modelelor.
+
+Următoarea activitate: compararea rezultatelor pe clase ale CNN-ului simplu și ResNet18 și completarea verificărilor privind suprapunerea datelor înaintea evaluării finale.
